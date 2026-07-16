@@ -16,7 +16,11 @@
   {% content_for 'blocks' %}
 {% endcapture %}
 
-{% comment %} <div data-mega-menu-group="{{ group_handle }}"> {% endcomment %}
+{% liquid
+  assign group_handle = block.settings.menu_item_title | strip | handle
+%}
+
+<div data-mega-menu-group="{{ group_handle }}" hidden>
   {% render 'group',
     children: children,
     settings: block.settings,
@@ -24,7 +28,7 @@
     background_color: block.settings.background_color,
     block_id: block.id
   %}
-{% comment %} </div> {% endcomment %}
+</div>
 
 {% schema %}
 {

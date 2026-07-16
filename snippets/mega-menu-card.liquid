@@ -1,0 +1,62 @@
+{%- doc -%}
+  Mega Menu Card
+
+  Nest inside a `_mega-menu-group` block. Pick an image and a menu (link
+  list) — the card title defaults to that menu's own title, and every
+  link inside it is looped out below the title.
+{%- enddoc -%}
+
+{% liquid
+  assign card_title = block.settings.title | default: block.settings.menu.title
+  assign card_url = block.settings.menu.links.first.url | default: '#'
+  assign alt_text_fallback = card_title
+
+  assign image_width = block.settings.image_height | times: block.settings.image.aspect_ratio | ceil
+  assign image_style = '--mega-menu-card-image-width: ' | append: image_width | append: 'px; --mega-menu-card-image-height: ' | append: block.settings.image_height | append: 'px;'
+%}
+
+<div
+  class="size-style spacing-style mega-menu-card"
+  style="
+    {% render 'size-style', settings: block.settings %}
+    {% render 'spacing-style', settings: block.settings %}
+  "
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.image %}
+    <a href="{{ card_url }}" class="mega-menu-card__image-link" tabindex="-1">
+      {% render 'image',
+        image: block.settings.image,
+        class: 'mega-menu-card__image',
+        height: block.settings.image_height,
+        alt_text_fallback: alt_text_fallback,
+        text_fallback: card_title,
+        style: image_style
+      %}
+    </a>
+  {% endif %}
+
+  {% if card_title != blank %}
+    <a href="{{ card_url }}" class="mega-menu-card__title">
+      {{ card_title }}
+    </a>
+  {% endif %}
+
+  {% if block.settings.menu != blank %}
+    <ul class="mega-menu-card__list list-unstyled" role="list">
+      {% for link in block.settings.menu.links %}
+        <li>
+          
+          <a href="{{ link.url }}"
+            class="mega-menu__link"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{ link.title }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

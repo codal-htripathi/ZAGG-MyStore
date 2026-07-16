@@ -126,21 +126,14 @@
                 <div class="mega-menu section section--full-width-margin section--{{ section.settings.section_width }}">
                   {% liquid
                     assign link_handle = link.title | strip | handle
-                    assign matched_group = null
-                    for grp in section.blocks
-                      if grp.type == 'mega-menu-group' and grp.settings.menu_item_title != blank
-                        assign grp_handle = grp.settings.menu_item_title | strip | handle
-                        if grp_handle == link_handle
-                          assign matched_group = grp
-                        endif
-                      endif
-                    endfor
                   %}
 
-                  <div class="mega-menu__grid" data-menu-grid-id="{{ list_id }}">
-                    {% if matched_group %}
-                      {% content_for 'block', id: matched_group.id, type: matched_group.type %}
-                    {% else %}
+                  <div
+                    class="mega-menu__grid"
+                    data-menu-grid-id="{{ list_id }}"
+                    data-mega-menu-target="{{ link_handle }}"
+                  >
+                    <div class="mega-menu__fallback" data-mega-menu-fallback>
                       {% render 'mega-menu-list',
                         parent_link: link,
                         id: list_id,
@@ -152,7 +145,7 @@
                         content_aspect_ratio: ratio,
                         image_border_radius: image_border_radius
                       %}
-                    {% endif %}
+                    </div>
                   </div>
                 </div>
               </div>

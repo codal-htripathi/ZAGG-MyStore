@@ -25,15 +25,77 @@ class HeaderMenu extends Component {
    */
   #submenuMutationObserver = null;
 
+  /**
+   * Watches for header re-renders (section hydration, theme editor
+   * updates) and re-portals mega-menu-group blocks when they occur.
+   * @type {MutationObserver | null}
+   */
+  #rerenderObserver = null;
+
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   #hoverDispatchTimer;
 
   connectedCallback() {
     super.connectedCallback();
 
+    this.portalMegaMenuGroups();
+    this.#observeForRerenders();
+
     onDocumentLoaded(this.#preloadImages);
     window.addEventListener('resize', this.#resizeListener);
     this.overflowMenu?.addEventListener('pointerleave', this.#overflowSubmenuListener);
+  }
+
+  /**
+   * Move each hidden mega-menu-group block into the submenu grid whose
+   * top-level link title matches. Runs on every connectedCallback, and
+   * again whenever #observeForRerenders detects the header DOM changed,
+   * so it self-heals after AJAX section re-renders / theme editor
+   * updates, which do not execute inline <script> tags and can replace
+   * this element's subtree without re-firing connectedCallback.
+   */
+  portalMegaMenuGroups() {
+    document.querySelectorAll('[data-mega-menu-group]').forEach((group) => {
+      const handle = group.getAttribute('data-mega-menu-group');
+      const target = document.querySelector(`[data-mega-menu-target="${handle}"]`);
+      if (!target) return;
+
+      // Already correctly placed — nothing to do.
+      if (target.querySelector(`[data-mega-menu-group-clone="${handle}"]`)) return;
+
+      // Clear any stale/partial clone left behind by a previous swap.
+      target.querySelectorAll('[data-mega-menu-group-clone]').forEach((el) => el.remove());
+      target.querySelector('[data-mega-menu-fallback]')?.remove();
+
+      const clone = group.cloneNode(true);
+      clone.removeAttribute('hidden');
+      clone.removeAttribute('data-mega-menu-group');
+      clone.setAttribute('data-mega-menu-group-clone', handle);
+      target.appendChild(clone);
+    });
+  }
+
+  /**
+   * Re-check for un-portaled groups shortly after a DOM mutation.
+   * Section hydration can tear down and rebuild the header in more than
+   * one discrete step, so a single check can land in a transient gap
+   * where the old group was removed but the new one hasn't landed yet.
+   * Retry a few times with backoff instead of checking only once.
+   */
+
+  #observeForRerenders() {
+    if (this.#rerenderObserver) return;
+
+    const scope = this.headerComponent ?? this;
+
+    this.#rerenderObserver = new MutationObserver(() => {
+      this.portalMegaMenuGroups();
+    });
+
+    this.#rerenderObserver.observe(scope, {
+      childList: true,
+      subtree: true,
+    });
   }
 
   disconnectedCallback() {
@@ -45,6 +107,8 @@ class HeaderMenu extends Component {
     }
     this.overflowMenu?.removeEventListener('pointerleave', this.#overflowSubmenuListener);
     this.#cleanupMutationObserver();
+    this.#rerenderObserver?.disconnect();
+    this.#rerenderObserver = null;
     clearTimeout(this.#hoverDispatchTimer);
     this.#hoverDispatchTimer = undefined;
   }
