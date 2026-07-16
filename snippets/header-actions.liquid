@@ -106,7 +106,7 @@
             class="{% if display_style != 'icon' %}desktop:hidden{% endif %}"
             aria-hidden="true"
           >
-            {{ account_icon }}
+            {% render 'icon-account' %}
           </span>
         {% endif %}
       </shopify-account>
@@ -124,7 +124,7 @@
       aria-describedby="cart-bubble-text"
       data-testid="cart-drawer-trigger"
     >
-      {{ cart_icon }}
+      {% render 'icon-cart' %}
     </button>
   {% else %}
     <a

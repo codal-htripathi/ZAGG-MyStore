@@ -1,0 +1,195 @@
+{%- doc -%}
+  Mega Menu Links + Promo
+
+  Nest inside a `_mega-menu-group` block. Renders a plain list of links
+  from a selected menu, plus an optional promo card (image + text) below.
+{%- enddoc -%}
+
+{% liquid
+  assign promo_title = block.settings.promo_text
+  assign promo_url = block.settings.promo_link | default: '#'
+  assign promo_image_width = block.settings.promo_image_height | times: block.settings.promo_image.aspect_ratio | ceil
+  assign promo_image_style = '--mega-menu-promo-image-width: ' | append: promo_image_width | append: 'px; --mega-menu-promo-image-height: ' | append: block.settings.promo_image_height | append: 'px;'
+%}
+
+<div
+  class="spacing-style mega-menu-links-promo"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  {% if block.settings.menu != blank %}
+    <ul class="mega-menu-links-promo__list list-unstyled" role="list">
+      {% for link in block.settings.menu.links %}
+        <li>
+          
+          <a href="{{ link.url }}"
+            class="mega-menu__link"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            {{ link.title }}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  {% if block.settings.promo_image or promo_title != blank %}
+    <a href="{{ promo_url }}" class="mega-menu-links-promo__card">
+      {% if block.settings.promo_image %}
+        {% render 'image',
+          image: block.settings.promo_image,
+          class: 'mega-menu-links-promo__image',
+          height: block.settings.promo_image_height,
+          alt_text_fallback: promo_title,
+          text_fallback: promo_title,
+          style: promo_image_style
+        %}
+      {% endif %}
+      {% if promo_title != blank %}
+        <span class="mega-menu-links-promo__text">
+          {{ promo_title }}
+          <span class="svg-wrapper icon-arrow">{{- 'icon-arrow.svg' | inline_asset_content -}}</span>
+        </span>
+      {% endif %}
+    </a>
+  {% endif %}
+</div>
+
+{% stylesheet %}
+  .mega-menu-links-promo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-lg);
+  }
+
+  .mega-menu-links-promo__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-3xs);
+  }
+
+  .mega-menu-links-promo__list .mega-menu__link {
+    font-family: var(--menu-child-font-family);
+    font-weight: var(--menu-child-font-weight);
+    font-size: var(--menu-child-font-size);
+    color: var(--menu-child-font-color);
+    text-decoration: none;
+    display: inline-flex;
+    padding-block: var(--padding-3xs);
+
+    &:hover {
+      color: var(--menu-child-active-font-color);
+    }
+  }
+
+  .mega-menu-links-promo__card {
+    position: relative;
+    display: block;
+    border-radius: var(--menu-image-border-radius, 12px);
+    overflow: hidden;
+    text-decoration: none;
+  }
+
+  .mega-menu-links-promo__image {
+    object-fit: cover;
+    width: var(--mega-menu-promo-image-width);
+    height: var(--mega-menu-promo-image-height);
+    display: block;
+  }
+
+  .mega-menu-links-promo__text {
+    position: absolute;
+    left: var(--padding-sm);
+    bottom: var(--padding-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--padding-3xs);
+    color: var(--color-background);
+    font-family: var(--menu-parent-font-family);
+    font-weight: var(--menu-parent-font-weight);
+    font-size: var(--font-size--sm);
+  }
+
+  .mega-menu-links-promo__text .icon-arrow {
+    width: var(--icon-size-xs);
+    height: var(--icon-size-xs);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Mega Menu Links + Promo",
+  "tag": null,
+  "class": "mega-menu-links-promo",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Links menu",
+      "info": "Optional. Every link inside this menu renders as a plain text link."
+    },
+    {
+      "type": "header",
+      "content": "Promo card"
+    },
+    {
+      "type": "image_picker",
+      "id": "promo_image",
+      "label": "t:settings.image"
+    },
+    {
+      "type": "range",
+      "id": "promo_image_height",
+      "label": "t:settings.height",
+      "min": 100,
+      "max": 500,
+      "step": 10,
+      "unit": "px",
+      "default": 200
+    },
+    {
+      "type": "text",
+      "id": "promo_text",
+      "label": "Promo text",
+      "default": "Register for iPhone 18"
+    },
+    {
+      "type": "url",
+      "id": "promo_link",
+      "label": "Promo link"
+    },
+    {
+      "type": "header",
+      "content": "t:content.padding_desktop"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "t:settings.top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "t:settings.bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "presets": [
+    {
+      "name": "mega-menu-link-promo",
+      "category": "t:categories.mega_menu"
+    }
+  ]
+}
+{% endschema %}

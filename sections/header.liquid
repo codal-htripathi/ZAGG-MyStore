@@ -362,6 +362,9 @@
     {% endif %}
   "
 >
+  <div class="mega-menu-groups-source" hidden>
+    {% content_for 'blocks' %}
+  </div>
   <div class="header__underlay header__underlay-closed"></div>
   <div
     class="header__underlay header__underlay-open"
@@ -450,7 +453,12 @@
           style="{{ style | strip }}"
         {%- endif -%}
       >
-        <div class="header__columns spacing-style">
+        <div
+          class="header__columns spacing-style"
+          {%- if section.settings.header_columns_background != blank -%}
+            style="background-color: {{ section.settings.header_columns_background }};"
+          {%- endif -%}
+        >
           {{ content }}
         </div>
       </div>
@@ -749,6 +757,10 @@
     border-bottom: var(--border-bottom-width) solid var(--border-bottom-color, var(--color-border));
   }
 
+  .header__row--top:not(.divider--page-width){
+    border-bottom: none;
+  }
+
   @media screen and (max-width: 749px) {
     .header__row--top:not(.divider--page-width),
     .header__row--top.divider--page-width .header__columns {
@@ -821,6 +833,15 @@
     grid-template-areas: 'left center right';
     grid-gap: var(--gap-xl);
     grid-template-columns: var(--header-template-columns);
+    border-radius: 20px;
+    border-radius: 20px;
+    padding: 16px;
+    margin: 0;
+    
+    @media screen and (min-width: 769px){
+      padding: 10px 32px;
+      margin: 0;
+    }
 
     /* If menu is in center column */
     &:has(.header__column--center header-menu) {
@@ -950,8 +971,8 @@
     --button-color: var(--color-foreground);
     color: var(--button-color);
     cursor: pointer;
-    display: flex;
-    justify-content: center;
+    /* display: flex;
+    justify-content: center; */
 
     &:hover {
       --button-color: var(--color-foreground);
@@ -1643,6 +1664,13 @@
       "visible_if": "{{ section.settings.menu_row == 'bottom' or section.settings.localization_row == 'bottom' or section.settings.search_row == 'bottom' }}"
     },
     {
+      "type": "color",
+      "id": "header_columns_background",
+      "label": "Header columns background",
+      "info": "Applies to the inner content wrapper of each header row",
+      "placeholder": "t:settings.default"
+    },
+    {
       "type": "header",
       "content": "t:content.cart_bubble"
     },
@@ -1748,6 +1776,9 @@
       "placeholder": "t:settings.default",
       "visible_if": "{{ section.settings.enable_transparent_header_collection }}"
     }
+  ],
+  "blocks": [
+    { "type": "mega-menu-group" }
   ],
   "presets": []
 }
